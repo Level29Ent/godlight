@@ -1,3 +1,17 @@
+# Godlight store release
+
+This release is a **$2.99 paid app with no ads and no tracking**.
+
+- Bundle ID: `com.level29ent.godlight`
+- Apple Team ID: `Q6XKB9FFJ2`
+- The native apps bundle the static export in `out/`. Capacitor does not load `https://godlight.app`.
+- AdMob, the advertising identifier, and the App Tracking Transparency prompt have been removed.
+- Do not add an in-app purchase.
+
+Build the web assets with `npm run build`, then `npx cap sync`. Archive iOS on a Mac with Xcode, or use `.github/workflows/ios-appstore.yml`.
+
+---
+
 # Godlight solo iOS release notes
 
 Godlight is a solo planet-tending game. Challenges, objectives, compact menus,

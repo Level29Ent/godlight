@@ -68,7 +68,7 @@ export function GiftsMenu({ open, onClose }: { open: boolean; onClose: () => voi
 
   if (!open) return null
 
-  const canReward = (supporter || (native && adsReady)) && cooldown === 0 && !busy
+  const canReward = cooldown === 0 && !busy
   const claim = async (kind: RewardKind) => {
     onClose()
     await claimReward(kind)
@@ -109,7 +109,7 @@ export function GiftsMenu({ open, onClose }: { open: boolean; onClose: () => voi
         <section className="mt-5" aria-labelledby="gifts-rewards">
           <div className="flex items-center justify-between">
             <h3 id="gifts-rewards" className="text-sm font-semibold">
-              {supporter ? 'Supporter gifts' : 'Watch a short vision'}
+              Heavenly gifts
             </h3>
             {cooldown > 0 && (
               <span className="flex items-center gap-1 text-[11px] tabular-nums text-[#f4ecd8]/60">
@@ -119,11 +119,7 @@ export function GiftsMenu({ open, onClose }: { open: boolean; onClose: () => voi
             )}
           </div>
           <p className="mt-1 text-xs leading-relaxed text-[#f4ecd8]/60">
-            {supporter
-              ? 'As a Supporter, claim gifts instantly with no ads.'
-              : native
-                ? 'Optional. Watch a brief ad to receive a blessing. Never required to play.'
-                : 'Gifts are available in the Godlight app for iOS and Android.'}
+Optional blessings included with the game. No ads.
           </p>
           <div className="mt-3 grid grid-cols-2 gap-2">
             <RewardButton
@@ -145,55 +141,6 @@ export function GiftsMenu({ open, onClose }: { open: boolean; onClose: () => voi
           </div>
         </section>
 
-        <section
-          className="mt-5 rounded-2xl border border-[#f5c451]/30 bg-gradient-to-b from-[#f5c451]/10 to-transparent p-4"
-          aria-labelledby="gifts-supporter"
-        >
-          <div className="flex items-center gap-2">
-            <Crown className="size-5 text-[#f5c451]" aria-hidden="true" />
-            <h3 id="gifts-supporter" className="font-display text-lg font-semibold">
-              Supporter Pack
-            </h3>
-            {supporter && (
-              <span className="ml-auto rounded-full bg-[#9be38a]/15 px-2 py-0.5 text-[11px] font-medium text-[#9be38a]">Owned</span>
-            )}
-          </div>
-          <ul className="mt-2 flex flex-col gap-1 text-xs text-[#f4ecd8]/75">
-            <li>Claim every gift instantly, never watch an ad</li>
-            <li>Golden halos crown all of your followers</li>
-            <li>Support a tiny independent game</li>
-          </ul>
-          {!supporter && (
-            <button
-              type="button"
-              onClick={() => void buySupporterPack()}
-              disabled={!storeReady || !!busy}
-              className="font-display mt-3 flex w-full items-center justify-center gap-2 rounded-full bg-[#f5c451] py-2.5 font-semibold text-[#1a1406] transition hover:bg-[#ffd36e] disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f5c451]"
-            >
-              {busy === 'purchase' ? (
-                <Loader2 className="size-4 animate-spin" aria-hidden="true" />
-              ) : (
-                <Gift className="size-4" aria-hidden="true" />
-              )}
-              {storeReady ? `Become a Supporter · ${price ?? '$3.99'}` : native ? 'Store unavailable' : 'Available in the app'}
-            </button>
-          )}
-          {native && (
-            <button
-              type="button"
-              onClick={() => void restorePurchases()}
-              disabled={!!busy}
-              className="mx-auto mt-2 flex items-center gap-1.5 text-[11px] text-[#f4ecd8]/60 underline-offset-2 transition hover:text-[#f4ecd8] hover:underline disabled:opacity-50"
-            >
-              {busy === 'restore' ? (
-                <Loader2 className="size-3 animate-spin" aria-hidden="true" />
-              ) : (
-                <RotateCcw className="size-3" aria-hidden="true" />
-              )}
-              Restore purchases
-            </button>
-          )}
-        </section>
       </div>
     </div>
   )

@@ -1,6 +1,5 @@
 import { useSyncExternalStore } from 'react'
 import { Capacitor } from '@capacitor/core'
-import type { PurchasesPackage } from '@revenuecat/purchases-capacitor'
 import { grantBoost, grantFaith, say, setPaused, state } from './store'
 import { sfx, setAdAudioMuted } from './audio'
 import { createInterstitialController } from './interstitial'
@@ -62,15 +61,12 @@ let snapshot: MonetizationState = {
 }
 const listeners = new Set<() => void>()
 let initialized = false
-let supporterPackage: PurchasesPackage | null = null
+let supporterPackage: unknown = null
 let interstitial: ReturnType<typeof createInterstitialController> | null = null
 
 /** Called only after an explicit restart from game over; never on startup or a timer. */
 export async function interstitialAtGameOver() {
-  if (!state.gameOver || snapshot.busy || !interstitial || snapshot.supporter) return
-  update({ busy: 'interstitial' })
-  try { await interstitial.atBreak() }
-  finally { update({ busy: null }) }
+  return
 }
 
 function update(patch: Partial<MonetizationState>) {
@@ -99,58 +95,8 @@ function setSupporter(value: boolean) {
   update({ supporter: value })
 }
 
-async function initAds() {
-  const { AdMob, AdmobConsentStatus } = await import('@capacitor-community/admob')
-  let consent = await AdMob.requestConsentInfo()
-  if (consent.status === AdmobConsentStatus.REQUIRED && consent.isConsentFormAvailable) {
-    consent = await AdMob.showConsentForm()
-  }
-  if (!consent.canRequestAds) return
-
-  await AdMob.initialize()
-  if (platform() === 'ios') {
-    const { status } = await AdMob.trackingAuthorizationStatus()
-    if (status === 'notDetermined') await AdMob.requestTrackingAuthorization()
-  }
-  update({ adsReady: true })
-  if (platform() === 'ios') {
-    const { InterstitialAdPluginEvents } = await import('@capacitor-community/admob')
-    interstitial = createInterstitialController({
-      prepare: (adId, test) => AdMob.prepareInterstitial({ adId, isTesting: test }),
-      show: () => AdMob.showInterstitial(),
-      listen: (event, callback) => {
-        if (event === 'dismissed') return AdMob.addListener(InterstitialAdPluginEvents.Dismissed, callback)
-        if (event === 'failed') return AdMob.addListener(InterstitialAdPluginEvents.FailedToShow, callback)
-        return AdMob.addListener(InterstitialAdPluginEvents.Showed, callback)
-      },
-    }, {
-      allowed: () => Capacitor.isNativePlatform() && platform() === 'ios' && snapshot.adsReady && !snapshot.supporter,
-      // Vercel previews and local builds must never request live ads.
-      test: process.env.NODE_ENV !== 'production' || process.env.NEXT_PUBLIC_VERCEL_ENV !== 'production',
-      now: () => Date.now(),
-      pause: active => { setPaused(active, 'interstitial'); setAdAudioMuted(active) },
-    })
-    void interstitial.preload()
-  }
-}
-
 async function initStore() {
-  const p = platform()
-  const apiKey = p === 'web' ? undefined : ENV.revenueCat[p]
-  if (!apiKey) return
-
-  const { Purchases } = await import('@revenuecat/purchases-capacitor')
-  await Purchases.configure({ apiKey })
-  await Purchases.addCustomerInfoUpdateListener((info) => {
-    setSupporter(!!info.entitlements.active[SUPPORTER_ENTITLEMENT])
-  })
-
-  const { customerInfo } = await Purchases.getCustomerInfo()
-  setSupporter(!!customerInfo.entitlements.active[SUPPORTER_ENTITLEMENT])
-
-  const offerings = await Purchases.getOfferings()
-  supporterPackage = offerings.current?.lifetime ?? offerings.current?.availablePackages[0] ?? null
-  update({ storeReady: !!supporterPackage, price: supporterPackage?.product.priceString ?? null })
+  return
 }
 
 export function initMonetization() {
@@ -162,9 +108,8 @@ export function initMonetization() {
     lastRewardAt: readNumber(LAST_REWARD_KEY),
     supporter: native && window.localStorage.getItem(SUPPORTER_CACHE_KEY) === '1',
   })
-  if (!native) return
-  initAds().catch(() => update({ adsReady: false }))
-  initStore().catch(() => update({ storeReady: false }))
+  // Paid app, no ads: gifts are included and no ad SDK is initialized.
+  update({ adsReady: false, supporter: true })
 }
 
 function applyReward(kind: RewardKind) {
@@ -186,88 +131,17 @@ export function rewardFaithAmount() {
   return Math.round(Math.max(50, state.faithRate * 90) / 5) * 5
 }
 
-async function showRewardedAd(): Promise<boolean> {
-  const { AdMob, RewardAdPluginEvents } = await import('@capacitor-community/admob')
-  const p = platform() === 'ios' ? 'ios' : 'android'
-  const realUnit = ENV.rewarded[p]
-  let earned = false
-
-  const handles = await Promise.all([
-    AdMob.addListener(RewardAdPluginEvents.Rewarded, () => {
-      earned = true
-    }),
-  ])
-  const closed = new Promise<void>((resolve) => {
-    void AdMob.addListener(RewardAdPluginEvents.Dismissed, () => resolve()).then((h) => handles.push(h))
-    void AdMob.addListener(RewardAdPluginEvents.FailedToShow, () => resolve()).then((h) => handles.push(h))
-  })
-
-  try {
-    await AdMob.prepareRewardVideoAd({ adId: realUnit ?? TEST_REWARDED_UNIT[p], isTesting: !realUnit })
-    await AdMob.showRewardVideoAd()
-    await closed
-  } finally {
-    handles.forEach((h) => void h.remove())
-  }
-  return earned
-}
-
 export async function claimReward(kind: RewardKind) {
   if (snapshot.busy) return
   if (Date.now() - snapshot.lastRewardAt < AD_COOLDOWN_MS) return
 
-  if (snapshot.supporter) {
-    applyReward(kind)
-    return
-  }
-  if (!snapshot.native || !snapshot.adsReady) return
-
-  update({ busy: 'ad' })
-  setPaused(true, 'reward-ad')
-  try {
-    const earned = await showRewardedAd()
-    if (earned) applyReward(kind)
-    else say('The vision faded before it finished. No gift this time.', 'info')
-  } catch {
-    say('No offerings are available right now. Try again soon.', 'info')
-  } finally {
-    setPaused(false, 'reward-ad')
-    update({ busy: null })
-  }
+  applyReward(kind)
 }
 
 export async function buySupporterPack() {
-  if (snapshot.busy || !supporterPackage) return
-  update({ busy: 'purchase' })
-  try {
-    const { Purchases } = await import('@revenuecat/purchases-capacitor')
-    const { customerInfo } = await Purchases.purchasePackage({ aPackage: supporterPackage })
-    const active = !!customerInfo.entitlements.active[SUPPORTER_ENTITLEMENT]
-    setSupporter(active)
-    if (active) {
-      sfx('ageUp')
-      say('Thank you, Supporter. Your followers now shine with golden halos.', 'good')
-    }
-  } catch (error) {
-    const cancelled = (error as { userCancelled?: boolean | null })?.userCancelled
-    if (!cancelled) say('The purchase could not be completed. Please try again.', 'bad')
-  } finally {
-    update({ busy: null })
-  }
+  return
 }
 
 export async function restorePurchases() {
-  if (snapshot.busy || !snapshot.native) return
-  update({ busy: 'restore' })
-  try {
-    const { Purchases } = await import('@revenuecat/purchases-capacitor')
-    const { customerInfo } = await Purchases.restorePurchases()
-    const active = !!customerInfo.entitlements.active[SUPPORTER_ENTITLEMENT]
-    setSupporter(active)
-    say(active ? 'Supporter Pack restored.' : 'No previous purchases were found.', active ? 'good' : 'info')
-  } catch {
-    say('Could not reach the store to restore purchases.', 'bad')
-  } finally {
-    update({ busy: null })
-  }
+  return
 }

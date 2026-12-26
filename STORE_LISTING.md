@@ -8,15 +8,17 @@ Copy-paste text and answers for App Store Connect and Google Play Console.
 | --- | --- |
 | App name | Godlight |
 | Developer / seller | Level 29 Entertainment |
-| Bundle ID / package name | `app.vercel.godfinger` (permanent after first upload — change before uploading if you want `com.level29ent.godlight`) |
+| Bundle ID / package name | `com.level29ent.godlight` |
 | Version | 1.0 (build 1) |
 | Category | Games → Simulation (secondary: Strategy) |
 | Support URL | https://godlight.app/support |
 | Marketing / website URL | https://level29ent.com |
 | Privacy policy URL | https://godlight.app/privacy |
 | Support email | info@level29ent.com |
-| Price | Free, with in-app purchase |
-| In-app product | Supporter Pack, non-consumable, $3.99, product ID `supporter_pack` |
+| Price | $2.99 paid app |
+| In-app purchases | None |
+| Ads | None |
+| Tracking | None. No advertising identifier and no App Tracking Transparency prompt. |
 
 ## Listing text
 
@@ -51,10 +53,9 @@ UNLEASH YOUR WRATH
 PLAY YOUR WAY
 • Spin, zoom and explore your planet
 • Cloud saves keep your world safe across devices
-• Optional gifts: watch a short ad for bonus faith, only when you choose to
-• Supporter Pack: claim every gift without ads, and your followers get golden halos
+• Optional gifts are included, with no ads
 
-No forced ads. No timers that stop you playing. Just you and your tiny world.
+Paid once for $2.99. No ads. No in-app purchases. No tracking. Just you and your tiny world.
 
 **Keywords (Apple, max 100 chars, comma-separated, no spaces)**
 god,sim,simulation,planet,village,civilization,builder,sandbox,relaxing,idle,followers,world,casual
@@ -62,15 +63,9 @@ god,sim,simulation,planet,village,civilization,builder,sandbox,relaxing,idle,fol
 **What's new (1.0)**
 The first release of Godlight. Thanks for playing!
 
-## In-app purchase listing
+## In-app purchases
 
-- Reference name: Supporter Pack
-- Product ID: `supporter_pack` (Google requires lowercase)
-- Type: Non-consumable (Apple) / One-time product (Google)
-- Price: $3.99 (Apple Tier 4)
-- Display name: Supporter Pack
-- Description: Claim every heavenly gift without ads, and give your followers golden halos.
-- Apple review screenshot: a screenshot of the Heavenly Gifts panel
+None. Godlight is a $2.99 paid download. Do not create the Supporter Pack product.
 
 ## App Store Connect answers
 
@@ -83,19 +78,20 @@ The first release of Godlight. Thanks for playing!
 **App Privacy ("nutrition label")**
 - Contact info → Email address: App functionality. Linked to user. Not used for tracking.
 - Identifiers → User ID: App functionality. Linked to user. Not used for tracking.
-- Identifiers → Device ID (advertising ID): Third-party advertising. Not linked to user. Used for tracking (only if the player allows it).
-- Usage data → Advertising data: Third-party advertising. Not linked to user. Used for tracking.
-- Purchases → Purchase history: App functionality. Linked to user. Not used for tracking.
+- Advertising identifier: Not collected.
+- Advertising data: Not collected.
+- Purchases: The $2.99 download is handled by Apple. No in-app purchase history is collected by the app.
 - Diagnostics: Not collected.
+- Tracking: No. The app does not track users across apps or websites.
 
 **Other**
 - Export compliance (encryption): uses only standard HTTPS, so answer "No" to non-exempt encryption.
 - Content rights: does not contain third-party content.
-- Advertising identifier (IDFA): Yes, for showing ads.
+- Advertising identifier (IDFA): No.
 - Sign-in required for review: No. Players can start as a guest. Optionally provide a demo account.
 
 **Review notes**
-Godlight is a god simulation game. Players can start instantly as a guest; an account is optional and only needed for cloud saves. Ads are opt-in rewarded ads in the Gifts menu (top right). The Supporter Pack is in the same menu, alongside "Restore purchases". Account deletion: Saves menu → Delete account.
+Godlight is a $2.99 paid god simulation game with no ads, no in-app purchases, and no tracking. Players can start instantly as a guest; an account is optional and only needed for cloud saves. Optional gifts in the Gifts menu are included and do not show ads. Account deletion: Saves menu → Delete account.
 
 ## Google Play Console answers
 
@@ -105,20 +101,20 @@ Godlight is a god simulation game. Players can start instantly as a guest; an ac
 - Sexual content, language, controlled substances, gambling: No
 - User interaction: No chat or user-to-user communication
 - Shares location: No
-- Digital purchases: Yes
+- Digital purchases: No in-app purchases. The app itself is a $2.99 paid download.
 - Expected rating: PEGI 7 / ESRB Everyone 10+
 
 **Data safety**
-- Data collected: Email address (account management), User IDs (app functionality), Device or other IDs (advertising), App interactions (advertising, analytics by AdMob), Purchase history (app functionality)
-- Shared with third parties: Device IDs and app interactions with Google AdMob for advertising
+- Data collected: Email address (account management), User IDs (app functionality)
+- Shared with third parties: No advertising sharing. No ads and no ad tracking.
 - Encrypted in transit: Yes
 - Players can request deletion: Yes, in the app (Saves → Delete account) or by emailing info@level29ent.com
 - Account deletion URL: https://godlight.app/support
 
 **Other declarations**
-- Contains ads: Yes
+- Contains ads: No
 - Target audience: 13 and over (avoids Families policy requirements for ads)
-- Advertising ID: Yes, used for advertising
+- Advertising ID: No
 - App access: All features available without special access
 - Government / financial / health app: No
 
@@ -145,8 +141,8 @@ Suggested screenshot captions:
 
 ## Before you upload
 
-1. Replace the AdMob sample IDs in `ios/App/App/Info.plist` and `android/app/src/main/AndroidManifest.xml` with your real app IDs, and set the `NEXT_PUBLIC_ADMOB_REWARDED_IOS`, `NEXT_PUBLIC_ADMOB_REWARDED_ANDROID`, `NEXT_PUBLIC_REVENUECAT_IOS_KEY` and `NEXT_PUBLIC_REVENUECAT_ANDROID_KEY` project variables.
-2. Create the `supporter_pack` product in both stores. In RevenueCat, attach it to the `supporter` entitlement and add it as a package in the offering marked "Current", because the app buys whatever package that offering contains.
+1. Set the price to $2.99 in App Store Connect and Google Play Console. Do not add ads, AdMob, or an in-app purchase.
+2. Confirm the listing says paid $2.99, contains ads: No, and tracking: No.
 3. iOS: open `ios/App/App.xcworkspace` in Xcode, set your team under Signing, then Product → Archive → Distribute App → App Store Connect.
 4. Android: in Android Studio, Build → Generate Signed App Bundle (.aab), keep the keystore safe, and upload it to an internal testing track first.
 5. Google Play: new personal developer accounts must run a closed test with at least 12 testers for 14 days before production access.

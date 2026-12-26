@@ -1,16 +1,10 @@
 import type { CapacitorConfig } from '@capacitor/cli'
 
 const config: CapacitorConfig = {
-  appId: 'app.vercel.godfinger',
+  appId: 'com.level29ent.godlight',
   appName: 'Godlight',
-  webDir: 'mobile/www',
+  webDir: 'out',
   backgroundColor: '#060817',
-  server: {
-    // The game uses server actions, auth, and cloud saves, so the native shell loads the deployed app.
-    url: 'https://godlight.app',
-    cleartext: false,
-    errorPath: 'index.html',
-  },
   ios: {
     contentInset: 'never',
     scrollEnabled: false,

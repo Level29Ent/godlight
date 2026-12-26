@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Godlight</string>
+    <string name="title_activity_main">Godlight</string>
+    <string name="package_name">com.level29ent.godlight</string>
+    <string name="custom_url_scheme">com.level29ent.godlight</string>
+</resources>

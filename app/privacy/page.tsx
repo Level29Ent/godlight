@@ -38,51 +38,30 @@ const sections: Section[] = [
           not used for advertising.
         </li>
         <li>
-          <strong>Usage analytics.</strong> On the website we use Vercel Web Analytics to count page views. It does not use
-          cookies and does not identify you personally.
+          <strong>Usage analytics.</strong> The store apps do not use analytics or advertising tracking.
         </li>
         <li>
-          <strong>On-device settings.</strong> The apps keep a few small values on your device, such as when you last watched
-          a reward ad and whether you own the Supporter Pack, so the game can work offline.
+          <strong>On-device settings.</strong> The apps keep a few small values on your device, such as when you last claimed
+          an optional gift, so the game can work offline.
         </li>
       </ul>
     ),
   },
   {
-    title: 'Advertising (apps only)',
+    title: 'Advertising',
     body: (
-      <>
-        <p>
-          The iOS and Android apps offer optional reward ads provided by Google AdMob. In the iOS app, an occasional interstitial ad may also appear after game over when you choose to begin anew. These interstitials do not grant rewards and do not appear during active play.
-          The website does not show ads.
-        </p>
-        <p>
-          To show and measure ads, Google may collect your device&apos;s advertising identifier, IP address, and basic device
-          information. Where required by law, such as in the EU, UK, and Switzerland, we ask for your consent first. On iOS we
-          ask for permission before any tracking, and you can change this at any time in Settings → Privacy &amp; Security →
-          Tracking. On Android you can reset or delete your advertising ID in your device settings.
-        </p>
-        <p>
-          Learn more in{' '}
-          <a href="https://policies.google.com/technologies/ads" target="_blank" rel="noopener noreferrer">
-            Google&apos;s advertising policy
-          </a>
-          .
-        </p>
-      </>
+      <p>
+        Godlight does not show ads. The iOS and Android apps are a $2.99 paid download and do not include advertising SDKs,
+        advertising identifiers, or tracking across other apps or websites.
+      </p>
     ),
   },
   {
     title: 'Purchases (apps only)',
     body: (
       <p>
-        The Supporter Pack is sold through the Apple App Store and Google Play, and they handle all payments. We never receive
-        your card or payment details. We use RevenueCat to confirm which purchases you own, which involves an anonymous app user
-        ID and your purchase receipts. See{' '}
-        <a href="https://www.revenuecat.com/privacy" target="_blank" rel="noopener noreferrer">
-          RevenueCat&apos;s privacy policy
-        </a>
-        .
+        The iOS and Android apps are sold as a $2.99 paid download through the Apple App Store and Google Play. Those stores
+        handle payment. We never receive your card or payment details. The apps have no in-app purchases.
       </p>
     ),
   },
@@ -100,9 +79,8 @@ const sections: Section[] = [
     body: (
       <ul>
         <li>To save your progress and let you continue on any device you sign in on.</li>
-        <li>To provide rewards and unlock purchases you have made.</li>
-        <li>To show optional reward ads in the apps and occasional between-game interstitials in the iOS app.</li>
-        <li>To understand how the game is used and fix problems.</li>
+        <li>To provide optional gifts included with the game.</li>
+        <li>To fix problems. The apps do not use ads or advertising tracking.</li>
       </ul>
     ),
   },
@@ -111,8 +89,7 @@ const sections: Section[] = [
     body: (
       <p>
         We do not sell your personal information. We only share it with the service providers that run the game: Vercel
-        (hosting and analytics), Neon (database), Google AdMob (ads in the apps), RevenueCat (purchases in the apps), and Apple
-        and Google (app stores). We may also disclose information if the law requires it.
+        (hosting), Neon (database), and Apple and Google (app stores and the $2.99 paid download). We may also disclose information if the law requires it.
       </p>
     ),
   },
