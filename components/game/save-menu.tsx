@@ -316,6 +316,15 @@ function SlotList({
       <p className="mt-4 text-[11px] leading-relaxed text-[#f4ecd8]/45">
         Your world autosaves every minute while you play. The game is paused while this menu is open.
       </p>
+      <a
+        href="https://level29ent.com/beta"
+        target="_blank"
+        rel="noopener noreferrer"
+        className="mt-4 flex w-full items-center justify-center gap-2 rounded-full border border-[#f5c451]/40 bg-[#f5c451]/10 px-4 py-2.5 font-display text-xs font-semibold text-[#f5c451] transition hover:bg-[#f5c451]/20 focus-visible:outline-2 focus-visible:outline-[#f5c451]"
+      >
+        More Level 29 Games
+        <span aria-hidden="true">↗</span>
+      </a>
       {!guest && <DeleteAccount />}
     </div>
   )

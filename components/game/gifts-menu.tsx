@@ -1,12 +1,11 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import { Crown, Gift, Loader2, RotateCcw, Sparkles, Timer, X, Zap } from 'lucide-react'
+import { Crown, Gift, Loader2, Sparkles, Timer, X, Zap } from 'lucide-react'
 import {
   AD_COOLDOWN_MS,
   buySupporterPack,
   claimReward,
-  restorePurchases,
   rewardFaithAmount,
   useMonetization,
   type RewardKind,

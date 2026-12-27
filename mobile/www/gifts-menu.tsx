@@ -1,12 +1,11 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import { Crown, Gift, Loader2, RotateCcw, Sparkles, Timer, X, Zap } from 'lucide-react'
+import { Crown, Gift, Loader2, Sparkles, Timer, X, Zap } from 'lucide-react'
 import {
   AD_COOLDOWN_MS,
   buySupporterPack,
   claimReward,
-  restorePurchases,
   rewardFaithAmount,
   useMonetization,
   type RewardKind,
@@ -176,21 +175,6 @@ export function GiftsMenu({ open, onClose }: { open: boolean; onClose: () => voi
                 <Gift className="size-4" aria-hidden="true" />
               )}
               {storeReady ? `Become a Supporter · ${price ?? '$3.99'}` : native ? 'Store unavailable' : 'Available in the app'}
-            </button>
-          )}
-          {native && (
-            <button
-              type="button"
-              onClick={() => void restorePurchases()}
-              disabled={!!busy}
-              className="mx-auto mt-2 flex items-center gap-1.5 text-[11px] text-[#f4ecd8]/60 underline-offset-2 transition hover:text-[#f4ecd8] hover:underline disabled:opacity-50"
-            >
-              {busy === 'restore' ? (
-                <Loader2 className="size-3 animate-spin" aria-hidden="true" />
-              ) : (
-                <RotateCcw className="size-3" aria-hidden="true" />
-              )}
-              Restore purchases
             </button>
           )}
         </section>

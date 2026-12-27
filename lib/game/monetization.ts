@@ -11,23 +11,6 @@ export const BOOST_SECONDS = 10 * 60
 const LAST_REWARD_KEY = 'godlight:last-reward-at'
 const SUPPORTER_CACHE_KEY = 'godlight:supporter'
 
-// Google's official sample IDs serve test ads until real AdMob unit IDs are provided.
-const TEST_REWARDED_UNIT = {
-  ios: 'ca-app-pub-3940256099942544/1712485313',
-  android: 'ca-app-pub-3940256099942544/5224354917',
-}
-
-const ENV = {
-  rewarded: {
-    ios: process.env.NEXT_PUBLIC_ADMOB_REWARDED_IOS,
-    android: process.env.NEXT_PUBLIC_ADMOB_REWARDED_ANDROID,
-  },
-  revenueCat: {
-    ios: process.env.NEXT_PUBLIC_REVENUECAT_IOS_KEY,
-    android: process.env.NEXT_PUBLIC_REVENUECAT_ANDROID_KEY,
-  },
-}
-
 export type RewardKind = 'faith' | 'boost'
 
 interface MonetizationState {
@@ -142,6 +125,3 @@ export async function buySupporterPack() {
   return
 }
 
-export async function restorePurchases() {
-  return
-}
