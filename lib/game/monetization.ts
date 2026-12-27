@@ -100,7 +100,8 @@ export function initMonetization() {
 
 function applyReward(kind: RewardKind) {
   const now = Date.now()
-  window.localStorage.setItem(LAST_REWARD_KEY, String(now))
+  try { window.localStorage.setItem(LAST_REWARD_KEY, String(now)) }
+  catch { /* The in-memory cooldown still applies when device storage is unavailable. */ }
   update({ lastRewardAt: now })
   if (kind === 'faith') {
     const amount = rewardFaithAmount()

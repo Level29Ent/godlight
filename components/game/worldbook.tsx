@@ -8,6 +8,7 @@ import { AGES, type Tool } from '@/lib/game/config'
 import { identity, disposition, OPENING, PRAYER_TEXT, SKIES, STYLES } from '@/lib/game/living'
 import { cancelTether, hideOpening, setPaused, setPhotoMode, setTool, setWorldLook, state, useGame, useGameVersion } from '@/lib/game/store'
 import { focusCamera, setKeyAxes } from '@/lib/game/camera'
+import { isNativeApp } from '@/lib/game/native'
 
 const button = 'min-h-11 rounded-xl border border-[#f5c451]/40 px-3 py-2 text-xs text-[#ffe2a1] hover:bg-white/10 disabled:opacity-40 aria-pressed:border-[#f5c451] aria-pressed:bg-[#f5c451]/20'
 
@@ -87,16 +88,53 @@ function WorldbookDialog({ onClose, onPhoto }: { onClose: () => void; onPhoto: (
 export function PhotoControls() {
   const photo = useGame(s => s.photoMode)
   const [status, setStatus] = useState('Drag to orbit · Scroll or pinch to zoom. Your world is paused.')
+  const [preview, setPreview] = useState<{ blob: Blob; url: string } | null>(null)
   useEffect(() => {
     if (!photo) return
     setStatus('Drag to orbit · Scroll or pinch to zoom. Your world is paused.')
+    let currentUrl: string | null = null
     const result = (e: Event) => setStatus((e as CustomEvent<string>).detail)
+    const showPreview = (e: Event) => {
+      const blob = (e as CustomEvent<Blob>).detail
+      if (currentUrl) URL.revokeObjectURL(currentUrl)
+      currentUrl = URL.createObjectURL(blob)
+      setPreview({ blob, url: currentUrl })
+      setStatus('Your planet photo is ready.')
+    }
     const key = (e: KeyboardEvent) => { if (e.key === 'Escape' && !document.querySelector('dialog[open]')) setPhotoMode(false) }
-    window.addEventListener('godlight-photo-result', result); window.addEventListener('keydown', key)
-    return () => { window.removeEventListener('godlight-photo-result', result); window.removeEventListener('keydown', key) }
+    window.addEventListener('godlight-photo-result', result)
+    window.addEventListener('godlight-photo-preview', showPreview)
+    window.addEventListener('keydown', key)
+    return () => {
+      window.removeEventListener('godlight-photo-result', result)
+      window.removeEventListener('godlight-photo-preview', showPreview)
+      window.removeEventListener('keydown', key)
+      if (currentUrl) URL.revokeObjectURL(currentUrl)
+      setPreview(null)
+    }
   }, [photo])
   if (!photo) return null
-  return <section aria-label="Photo mode" className="absolute inset-x-3 bottom-3 z-50 mx-auto max-w-lg rounded-2xl border border-white/20 bg-[#0c1028]/95 p-3 text-center text-xs text-[#f4ecd8]">
-    <p role="status">{status}</p><div className="mt-2 flex justify-center gap-2"><button type="button" className={button} onClick={() => window.dispatchEvent(new Event('godlight-photo'))}>Download planet PNG</button><button type="button" className={button} onClick={() => setPhotoMode(false)}>Exit photo mode</button></div>
+  const share = async () => {
+    if (!preview) return
+    try {
+      const file = new File([preview.blob], 'godlight-planet.png', { type: 'image/png' })
+      if (navigator.share && navigator.canShare?.({ files: [file] })) {
+        await navigator.share({ files: [file], title: 'Godlight' })
+      } else {
+        setStatus('Sharing is unavailable on this device. Take a device screenshot to keep this view.')
+      }
+    } catch (error) {
+      if (error instanceof Error && error.name === 'AbortError') return
+      setStatus('Could not share this photo. Take a device screenshot to keep this view.')
+    }
+  }
+  return <section aria-label="Photo mode" className="game-photo-controls absolute inset-x-3 bottom-3 z-50 mx-auto max-w-lg rounded-2xl border border-white/20 bg-[#0c1028]/95 p-3 text-center text-xs text-[#f4ecd8]">
+    {preview && <img src={preview.url} alt="Captured Godlight planet" className="mx-auto mb-2 max-h-[35dvh] max-w-full rounded-xl object-contain" />}
+    <p role="status">{status}</p>
+    <div className="mt-2 flex flex-wrap justify-center gap-2">
+      {preview && <button type="button" className={button} onClick={() => void share()}>Share or save photo</button>}
+      <button type="button" className={button} onClick={() => window.dispatchEvent(new Event('godlight-photo'))}>{isNativeApp() ? 'Capture planet photo' : 'Download planet PNG'}</button>
+      <button type="button" className={button} onClick={() => setPhotoMode(false)}>Exit photo mode</button>
+    </div>
   </section>
 }

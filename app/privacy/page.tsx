@@ -6,7 +6,7 @@ export const metadata: Metadata = {
   description: 'How Godlight collects, uses, and protects your information on the web and in the iOS and Android apps.',
 }
 
-const LAST_UPDATED = 'November 8, 2026'
+const LAST_UPDATED = 'December 27, 2026'
 
 type Section = { title: string; body: React.ReactNode }
 
@@ -25,17 +25,8 @@ const sections: Section[] = [
     body: (
       <ul>
         <li>
-          <strong>Account details.</strong> When you play, we create a guest account so your progress can be saved. If you
-          choose to sign up, we store your email address and a securely hashed password. We never see or store your password
-          in plain text.
-        </li>
-        <li>
-          <strong>Game saves.</strong> We store your save slots, including the name you give each save, your faith, follower
-          count, and the state of your world.
-        </li>
-        <li>
-          <strong>Session cookies.</strong> We use a cookie to keep you signed in. It is required for the game to work and is
-          not used for advertising.
+          <strong>Game saves.</strong> Godlight does not require an account. Your worlds and save slots are stored only on
+          your device and are available offline.
         </li>
         <li>
           <strong>Usage analytics.</strong> The store apps do not use analytics or advertising tracking.
@@ -78,7 +69,7 @@ const sections: Section[] = [
     title: 'How we use your information',
     body: (
       <ul>
-        <li>To save your progress and let you continue on any device you sign in on.</li>
+        <li>To save your progress and let you continue on the same device.</li>
         <li>To provide optional gifts included with the game.</li>
         <li>To fix problems. The apps do not use ads or advertising tracking.</li>
       </ul>
@@ -97,10 +88,9 @@ const sections: Section[] = [
     title: 'Keeping and deleting your data',
     body: (
       <p>
-        We keep your account and saves for as long as your account exists. Unused guest accounts may be removed. You can delete
-        your account and all of its cloud saves at any time from inside the game: open Chronicles (the save menu) and choose
-        Delete account. Deletion is immediate and permanent. You can also ask us to delete your data using the contact details
-        below, and we will do so within 30 days.
+        Your saves remain on your device until you delete them. You can delete individual save slots in Chronicles. Deleting
+        the app or clearing this website’s data removes the game data stored there. If you have questions about data from an
+        earlier version of Godlight, contact us using the details below.
       </p>
     ),
   },
@@ -117,7 +107,7 @@ const sections: Section[] = [
     title: 'Security',
     body: (
       <p>
-        Data is sent over encrypted HTTPS connections, and passwords are hashed. No system is perfectly secure, but we take
+        The website is served over encrypted HTTPS connections, and the apps store game data on your device. No system is perfectly secure, but we take
         reasonable steps to protect your information.
       </p>
     ),

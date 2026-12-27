@@ -25,18 +25,15 @@ const faqs: Faq[] = [
     question: 'Where are my saves?',
     answer: (
       <p>
-        Your progress is saved to your account in the cloud. Open Chronicles (the save menu) to load, rename, or create save
-        slots. Sign up with an email and password to keep your saves when you switch devices. Guest progress stays on the
-        device you started on.
+        Your progress is saved on this device and is available offline. Choose “Continue on this device” on the title screen to resume. Open Chronicles to save, load, or delete individual save slots. Saves do not transfer automatically between devices.
       </p>
     ),
   },
   {
-    question: 'How do I restore the Supporter Pack?',
+    question: 'How do I get gifts?',
     answer: (
       <p>
-        Open Heavenly Gifts (the gift button in the game) and tap Restore purchases. Make sure you are signed in to the same
-        Apple ID or Google account you used to buy it.
+        All gifts are included with the game. Open Heavenly Gifts during play to claim one. There are no ads or in-app purchases.
       </p>
     ),
   },
@@ -57,20 +54,18 @@ const faqs: Faq[] = [
     ),
   },
   {
-    question: 'A reward ad did not give me my reward.',
+    question: 'Why can’t I claim a gift?',
     answer: (
       <p>
-        Rewards are granted only when the ad plays to the end. If an ad will not load, check your connection and try again
-        after a short wait. If it keeps happening, email us with your device model.
+        Gifts have a cooldown after each claim. The Heavenly Gifts menu shows how long remains before you can claim another.
       </p>
     ),
   },
   {
-    question: 'How do I delete my account?',
+    question: 'How do I delete my saved worlds?',
     answer: (
       <p>
-        Open Chronicles, choose Delete account, and confirm with your password. This permanently removes your account and all
-        of its cloud saves. You can also email us to request deletion.
+        Open Chronicles and delete the save slots you no longer want. To remove all game data, delete the app or clear this website’s data in your browser. Godlight does not require an account.
       </p>
     ),
   },

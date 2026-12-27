@@ -49,7 +49,7 @@ export default function Game() {
     <main ref={root} className="game-shell relative flex h-dvh w-full flex-col select-none overflow-hidden bg-[#060817]">
       <Canvas
         style={{ position: 'absolute', inset: 0 }}
-        shadows={!batterySaver}
+        shadows={batterySaver ? false : 'percentage'}
         dpr={batterySaver ? 1 : [1, 1.5]}
         fallback={<p role="alert">This device needs WebGL to play Godlight.</p>}
         onCreated={({ gl }) => {
@@ -102,7 +102,7 @@ function TitleScreen({ onOpenSaves }: { onOpenSaves: () => void }) {
   const started = useGame((s) => s.started)
   if (started) return null
   return (
-    <div className="absolute inset-0 overflow-y-auto bg-gradient-to-t from-[#060817] via-[#060817]/40 to-transparent px-6 pb-16 pt-[max(2rem,env(safe-area-inset-top))] text-center">
+    <div className="game-title absolute inset-0 overflow-y-auto bg-gradient-to-t from-[#060817] via-[#060817]/40 to-transparent px-6 pb-16 pt-[max(2rem,env(safe-area-inset-top))] text-center">
       <div className="flex min-h-full flex-col items-center justify-center [&>*]:shrink-0">
         <p className="font-display text-xs uppercase tracking-[0.4em] text-[#f5c451]/80">A tiny world awaits</p>
         <h1 className="font-display mt-3 text-balance text-6xl font-semibold text-[#f4ecd8] drop-shadow-[0_0_30px_rgba(245,196,81,0.35)] sm:text-8xl">
@@ -157,7 +157,7 @@ function GameOver({ onOpenSaves }: { onOpenSaves: () => void }) {
   const scenario = useGame(s => s.chronicle.scenario)
   if (!gameOver) return null
   return (
-    <div className="absolute inset-0 z-40 overflow-y-auto bg-[#060817]/90 px-6 py-8 text-center backdrop-blur-sm">
+    <div className="game-over absolute inset-0 z-40 overflow-y-auto bg-[#060817]/90 px-6 py-8 text-center backdrop-blur-sm">
       <div className="flex min-h-full flex-col items-center justify-center [&>*]:shrink-0">
         <h2 className="font-display text-4xl font-semibold text-[#f4ecd8] sm:text-6xl">The world is silent</h2>
         <p className="mt-3 max-w-sm text-sm text-[#f4ecd8]/70">

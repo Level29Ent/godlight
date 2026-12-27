@@ -276,7 +276,7 @@ function GiftsButton({ onOpenGifts }: { onOpenGifts: () => void }) {
       onClick={onOpenGifts}
       aria-label="Heavenly gifts"
       title="Heavenly gifts"
-      className="relative flex h-7 min-w-7 items-center justify-center gap-1.5 rounded-full border border-[#f5c451]/30 px-1.5 text-[11px] sm:px-2.5 font-medium text-[#f5c451] transition hover:bg-[#f5c451]/10 focus-visible:outline-2 focus-visible:outline-[#f5c451]"
+      className="relative flex h-9 min-w-9 items-center sm:h-7 sm:min-w-7 justify-center gap-1.5 rounded-full border border-[#f5c451]/30 px-1.5 text-[11px] sm:px-2.5 font-medium text-[#f5c451] transition hover:bg-[#f5c451]/10 focus-visible:outline-2 focus-visible:outline-[#f5c451]"
     >
       {supporter ? <Crown className="size-3.5" aria-hidden="true" /> : <Gift className="size-3.5" aria-hidden="true" />}
       <span className="hidden sm:inline">Gifts</span>
@@ -290,7 +290,7 @@ function GiftsButton({ onOpenGifts }: { onOpenGifts: () => void }) {
 function AudioToggles({ onOpenSaves, onOpenGifts }: { onOpenSaves: () => void; onOpenGifts: () => void }) {
   const { music, sfx } = useAudioSettings()
   const base =
-    'flex size-7 items-center justify-center rounded-full border border-white/10 transition hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-[#f5c451]'
+    'flex size-9 items-center justify-center rounded-full border border-white/10 transition sm:size-7 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-[#f5c451]'
   return (
     <div className="flex items-center gap-1.5 sm:mt-1">
       <GiftsButton onOpenGifts={onOpenGifts} />

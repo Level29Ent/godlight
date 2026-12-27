@@ -75,7 +75,7 @@ export function GiftsMenu({ open, onClose }: { open: boolean; onClose: () => voi
 
   return (
     <div
-      className="pointer-events-auto absolute inset-0 z-50 flex items-center justify-center bg-[#060817]/70 p-4 backdrop-blur-sm"
+      className="pointer-events-auto game-modal-overlay absolute inset-0 z-50 flex items-center justify-center bg-[#060817]/70 p-4 backdrop-blur-sm"
       onPointerDown={(e) => {
         if (e.target === e.currentTarget) onClose()
       }}
@@ -86,7 +86,7 @@ export function GiftsMenu({ open, onClose }: { open: boolean; onClose: () => voi
         aria-modal="true"
         aria-labelledby="gifts-title"
         tabIndex={-1}
-        className="w-full max-w-md rounded-3xl border border-white/10 bg-[#0c1028]/95 p-5 text-[#f4ecd8] shadow-2xl shadow-black/60 outline-none sm:p-6"
+        className="game-modal w-full max-w-md rounded-3xl border border-white/10 bg-[#0c1028]/95 p-5 text-[#f4ecd8] shadow-2xl shadow-black/60 outline-none sm:p-6"
       >
         <div className="flex items-start justify-between gap-4">
           <div>

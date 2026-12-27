@@ -7,7 +7,8 @@ import { deleteSave, listSaves, loadGame, saveGame } from '@/app/actions/saves'
 import { useSession } from '@/lib/auth-client'
 import { AUTOSAVE_SLOT, SLOT_COUNT, type SaveSummary } from '@/lib/game/save-slots'
 import { exportSave, importSave, say, setPaused, useGame } from '@/lib/game/store'
-import { sfx } from '@/lib/game/audio'
+import { sfx, unlockAudio } from '@/lib/game/audio'
+import { writeLocalWorld } from '@/lib/game/local-save'
 import { cn } from '@/lib/utils'
 
 const savesKey = (userId: string) => ['saves', userId] as const
@@ -38,7 +39,7 @@ export function SaveMenu({ open, onClose }: { open: boolean; onClose: () => void
 
   return (
     <div
-      className="absolute inset-0 z-50 flex items-center justify-center bg-[#060817]/70 p-4 backdrop-blur-sm"
+      className="game-modal-overlay absolute inset-0 z-50 flex items-center justify-center bg-[#060817]/70 p-4 backdrop-blur-sm"
       onPointerDown={(e) => {
         if (e.target === e.currentTarget) onClose()
       }}
@@ -49,7 +50,7 @@ export function SaveMenu({ open, onClose }: { open: boolean; onClose: () => void
         aria-modal="true"
         aria-labelledby="save-menu-title"
         tabIndex={-1}
-        className="w-full max-w-md rounded-3xl border border-white/10 bg-[#0c1028]/95 p-5 text-[#f4ecd8] shadow-2xl shadow-black/60 outline-none sm:p-6"
+        className="game-modal w-full max-w-md rounded-3xl border border-white/10 bg-[#0c1028]/95 p-5 text-[#f4ecd8] shadow-2xl shadow-black/60 outline-none sm:p-6"
       >
         <div className="flex items-start justify-between gap-4">
           <div>
@@ -62,7 +63,7 @@ export function SaveMenu({ open, onClose }: { open: boolean; onClose: () => void
             type="button"
             onClick={onClose}
             aria-label="Close"
-            className="flex size-8 items-center justify-center rounded-full border border-white/10 text-[#f4ecd8]/70 transition hover:bg-white/10 hover:text-[#f4ecd8] focus-visible:outline-2 focus-visible:outline-[#f5c451]"
+            className="flex size-10 shrink-0 items-center justify-center rounded-full border border-white/10 text-[#f4ecd8]/70 transition hover:bg-white/10 hover:text-[#f4ecd8] focus-visible:outline-2 focus-visible:outline-[#f5c451]"
           >
             <X className="size-4" aria-hidden="true" />
           </button>
@@ -122,6 +123,10 @@ function SlotList({
     run(`load-${slot}`, async () => {
       const data = await loadGame(slot)
       if (!data || !importSave(data)) throw new Error('Invalid save')
+      // Persist the restored world now so closing the app immediately cannot
+      // bring back the world that was active before loading this slot.
+      try { writeLocalWorld(localStorage, exportSave()) } catch { /* Local progress reports storage failures. */ }
+      unlockAudio()
       sfx('start')
       say(slot === AUTOSAVE_SLOT ? 'Autosave restored.' : `World ${slot} restored.`, 'good')
       onClose()
@@ -199,7 +204,7 @@ function SlotRow({
 }) {
   const isAuto = slot === AUTOSAVE_SLOT
   const btn =
-    'flex size-8 items-center justify-center rounded-full border border-white/10 transition hover:bg-white/10 disabled:pointer-events-none disabled:opacity-30 focus-visible:outline-2 focus-visible:outline-[#f5c451]'
+    'flex size-10 shrink-0 items-center justify-center rounded-full border border-white/10 transition sm:size-8 hover:bg-white/10 disabled:pointer-events-none disabled:opacity-30 focus-visible:outline-2 focus-visible:outline-[#f5c451]'
   const label = isAuto ? 'Autosave' : `Slot ${slot}`
 
   return (

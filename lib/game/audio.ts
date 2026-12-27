@@ -42,6 +42,22 @@ interface AudioSettings {
 }
 
 let settings: AudioSettings = { music: true, sfx: true }
+const AUDIO_SETTINGS_KEY = 'godlight-audio-v1'
+let settingsLoaded = false
+
+function loadSettings() {
+  if (settingsLoaded || typeof window === 'undefined') return
+  settingsLoaded = true
+  try {
+    const saved = JSON.parse(window.localStorage.getItem(AUDIO_SETTINGS_KEY) || 'null')
+    if (saved && typeof saved === 'object') {
+      settings = {
+        music: typeof saved.music === 'boolean' ? saved.music : settings.music,
+        sfx: typeof saved.sfx === 'boolean' ? saved.sfx : settings.sfx,
+      }
+    }
+  } catch { /* Keep default audio settings when storage is unavailable. */ }
+}
 const listeners = new Set<() => void>()
 
 let ctx: AudioContext | null = null
@@ -91,6 +107,7 @@ function createNoise(c: AudioContext) {
 
 function initAudio() {
   if (ctx || typeof window === 'undefined') return
+  loadSettings()
   const AC = window.AudioContext ?? (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext
   if (!AC) return
   ctx = new AC()
@@ -153,10 +170,12 @@ export function setAdAudioMuted(muted: boolean) {
 // ---------- settings ----------
 
 function emitSettings() {
+  try { window.localStorage.setItem(AUDIO_SETTINGS_KEY, JSON.stringify(settings)) } catch { /* Settings still apply for this session. */ }
   for (const l of listeners) l()
 }
 
 export function toggleMusic() {
+  loadSettings()
   settings = { ...settings, music: !settings.music }
   if (ctx) {
     if (settings.music) startMusic()
@@ -166,6 +185,7 @@ export function toggleMusic() {
 }
 
 export function toggleSfx() {
+  loadSettings()
   settings = { ...settings, sfx: !settings.sfx }
   if (ctx) sfxBus.gain.setTargetAtTime(settings.sfx ? SFX_LEVEL : 0, ctx.currentTime, 0.05)
   emitSettings()
@@ -177,7 +197,7 @@ export function useAudioSettings() {
       listeners.add(l)
       return () => listeners.delete(l)
     },
-    () => settings,
+    () => { loadSettings(); return settings },
     () => settings,
   )
 }

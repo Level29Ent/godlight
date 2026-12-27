@@ -3,6 +3,7 @@
 import { useEffect } from 'react'
 import { useThree } from '@react-three/fiber'
 import { state } from '@/lib/game/store'
+import { isNativeApp } from '@/lib/game/native'
 
 // Render and capture in one task; no preserveDrawingBuffer cost during normal play.
 export function PhotoCapture() {
@@ -19,6 +20,12 @@ export function PhotoCapture() {
           if (!mounted) return
           if (!blob) { report('Photo unavailable on this device. Try a device screenshot instead.'); return }
           try {
+            // Native web views do not reliably handle anchor downloads. Show the
+            // captured image and let a second tap share it while user activation is valid.
+            if (isNativeApp()) {
+              window.dispatchEvent(new CustomEvent('godlight-photo-preview', { detail: blob }))
+              return
+            }
             const url = URL.createObjectURL(blob), link = document.createElement('a')
             link.href = url; link.download = 'godlight-planet.png'; link.click()
             setTimeout(() => URL.revokeObjectURL(url), 10_000)
