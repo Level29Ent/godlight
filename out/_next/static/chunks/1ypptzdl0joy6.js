@@ -1,0 +1,1 @@
+(globalThis.TURBOPACK||(globalThis.TURBOPACK=[])).push(["object"==typeof document?document.currentScript:void 0,82177,e=>{"use strict";let t=(0,e.i(16345).U)("App",{web:()=>e.A(79445).then(e=>new e.AppWeb)});e.s([],83123),e.i(83123),e.s(["App",0,t],82177)},79445,e=>{e.v(t=>Promise.all(["static/chunks/2076glfacvrqr.js"].map(t=>e.l(t))).then(()=>t(54088)))}]);
