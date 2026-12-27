@@ -506,7 +506,7 @@ function buildSoundscape() {
   choirBus.connect(musicBus)
   choirFilter = ctx.createBiquadFilter(); choirFilter.type = 'bandpass'; choirFilter.Q.value = 1.2
   choirFilter.connect(choirBus)
-  for (const note of [48, 55, 60]) for (const detune of [-9, 9]) {
+  for (const note of [50, 57, 62]) for (const detune of [-9, 9]) {
     const voice = ctx.createOscillator()
     voice.type = 'triangle'; voice.frequency.value = midi(note); voice.detune.value = detune
     voice.connect(choirFilter); voice.start()
@@ -524,10 +524,63 @@ function soundscapePulse() {
     tone({ freq: urgent ? 80 : 55, to: 30, dur: 0.45, gain: urgent ? 0.14 : 0.06, dest: musicBus })
     noise({ type: 'lowpass', freq: 180, dur: 0.65, gain: urgent ? 0.05 : 0.025, dest: musicBus })
   }
-  melodyNote()
+  if (soundtrackFailed) melodyNote()
 }
 
-// ---------- generative ambient music ----------
+// ---------- bundled original soundtrack ----------
+
+const SOUNDTRACK_URL = '/audio/godlight-theme-loop.mp3'
+const SOUNDTRACK_SECONDS = 108
+let soundtrackBuffer: AudioBuffer | null = null
+let soundtrackLoading: Promise<void> | null = null
+let soundtrackSource: AudioBufferSourceNode | null = null
+let soundtrackGain: GainNode | null = null
+let soundtrackFailed = false
+let soundtrackOffset = 0
+let soundtrackStartedAt = 0
+
+function playSoundtrack() {
+  if (!ctx || !soundtrackBuffer || soundtrackSource || !musicTimer || !settings.music) return
+  const c = ctx
+  const source = c.createBufferSource()
+  const gain = c.createGain()
+  source.buffer = soundtrackBuffer
+  source.loop = true
+  source.loopStart = 0
+  source.loopEnd = Math.min(SOUNDTRACK_SECONDS, soundtrackBuffer.duration)
+  gain.gain.value = 1.35
+  source.connect(gain).connect(musicBus)
+  soundtrackOffset %= source.loopEnd
+  soundtrackStartedAt = c.currentTime
+  source.start(0, soundtrackOffset)
+  soundtrackSource = source
+  soundtrackGain = gain
+}
+
+function loadSoundtrack() {
+  if (!ctx) return
+  if (soundtrackBuffer) {
+    playSoundtrack()
+    return
+  }
+  if (soundtrackLoading) return
+  const c = ctx
+  soundtrackFailed = false
+  soundtrackLoading = (async () => {
+    const response = await fetch(SOUNDTRACK_URL)
+    if (!response.ok) throw new Error('Soundtrack unavailable: ' + response.status)
+    const data = await response.arrayBuffer()
+    soundtrackBuffer = await c.decodeAudioData(data)
+    playSoundtrack()
+  })().catch(() => {
+    soundtrackFailed = true
+    if (musicTimer && settings.music) padChord(CHORDS[chordIndex++ % CHORDS.length])
+  }).finally(() => {
+    soundtrackLoading = null
+  })
+}
+
+// ---------- generative ambient music (fallback) ----------
 
 const CHORDS = [
   [48, 55, 60, 64, 71],
@@ -594,13 +647,14 @@ function startMusic() {
   musicBus.gain.setTargetAtTime(MUSIC_LEVEL, ctx.currentTime, 1.5)
   const playBar = () => {
     if (!ctx || ctx.state !== 'running' || document.hidden) return
+    if (!soundtrackFailed) return
     const chord = CHORDS[chordIndex % CHORDS.length]
     padChord(soundscape === 'peace' ? chord : chord.map((n, i) => i === 3 ? n - 1 : n))
     chordIndex++
   }
-  playBar()
   musicTimer = setInterval(playBar, BAR * 1000)
   melodyTimer = setInterval(soundscapePulse, (BAR / 4) * 1000)
+  loadSoundtrack()
 }
 
 function stopMusic() {
@@ -610,4 +664,19 @@ function stopMusic() {
   if (melodyTimer) clearInterval(melodyTimer)
   musicTimer = null
   melodyTimer = null
+  if (soundtrackSource && soundtrackGain) {
+    const source = soundtrackSource
+    const gain = soundtrackGain
+    const t = ctx.currentTime
+    soundtrackOffset = (soundtrackOffset + Math.max(0, t - soundtrackStartedAt)) % Math.min(SOUNDTRACK_SECONDS, soundtrackBuffer?.duration ?? SOUNDTRACK_SECONDS)
+    gain.gain.setValueAtTime(gain.gain.value, t)
+    gain.gain.linearRampToValueAtTime(0, t + 0.35)
+    source.onended = () => {
+      source.disconnect()
+      gain.disconnect()
+    }
+    source.stop(t + 0.36)
+    soundtrackSource = null
+    soundtrackGain = null
+  }
 }
