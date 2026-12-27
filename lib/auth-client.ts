@@ -1,19 +1,25 @@
 'use client'
 
-import { createAuthClient } from 'better-auth/react'
-import { anonymousClient } from 'better-auth/client/plugins'
+// The static web and Capacitor builds store every world on the device.
+// Better Auth cannot initialize on capacitor://localhost, and this export has
+// no authentication server. A stable device session keeps saves available offline.
+const deviceSession = {
+  data: {
+    user: {
+      id: 'godlight-device',
+      email: '',
+      isAnonymous: true,
+    },
+  },
+  isPending: false,
+  error: null,
+}
 
-export const authClient = createAuthClient({
-  plugins: [anonymousClient()],
-})
-export const { signIn, signUp, signOut, useSession } = authClient
+export function useSession() {
+  return deviceSession
+}
 
-let guestRequest: Promise<unknown> | null = null
-
-/** Creates a passwordless guest profile once; safe to call repeatedly. */
-export function ensureGuest() {
-  guestRequest ??= signIn.anonymous().finally(() => {
-    guestRequest = null
-  })
-  return guestRequest
+/** Device saves do not require an account or a network connection. */
+export async function ensureGuest() {
+  return deviceSession.data
 }

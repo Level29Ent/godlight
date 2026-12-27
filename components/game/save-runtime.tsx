@@ -3,7 +3,7 @@
 import { useEffect } from 'react'
 import useSWR, { useSWRConfig } from 'swr'
 import { listSaves, saveGame } from '@/app/actions/saves'
-import { ensureGuest, useSession } from '@/lib/auth-client'
+import { useSession } from '@/lib/auth-client'
 import { AUTOSAVE_INTERVAL_MS, AUTOSAVE_SLOT } from '@/lib/game/save-slots'
 import { exportSave, state, useGame } from '@/lib/game/store'
 
@@ -13,15 +13,11 @@ function useSaves(userId: string | undefined) {
 }
 
 export function Autosave() {
-  const { data: session, isPending } = useSession()
+  const { data: session } = useSession()
   const userId = session?.user.id
   const started = useGame((s) => s.started)
   const gameOver = useGame((s) => s.gameOver)
   const { mutate } = useSWRConfig()
-
-  useEffect(() => {
-    if (started && !isPending && !userId) ensureGuest()
-  }, [started, isPending, userId])
 
   useEffect(() => {
     if (!userId || !started || gameOver) return

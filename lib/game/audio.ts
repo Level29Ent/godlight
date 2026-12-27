@@ -89,7 +89,7 @@ function createNoise(c: AudioContext) {
   return buf
 }
 
-function init() {
+function initAudio() {
   if (ctx || typeof window === 'undefined') return
   const AC = window.AudioContext ?? (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext
   if (!AC) return
@@ -119,15 +119,29 @@ function init() {
 
   document.addEventListener('visibilitychange', () => {
     if (!ctx) return
-    if (document.hidden) ctx.suspend()
-    else ctx.resume()
+    if (document.hidden) void ctx.suspend().catch(() => {})
+    else void ctx.resume().catch(() => {})
   })
+}
+
+function init() {
+  try {
+    initAudio()
+  } catch {
+    // Audio is optional: a restricted or interrupted iOS audio session must not
+    // prevent the player from starting or restoring a world.
+    const failed = ctx
+    ctx = null
+    if (failed) {
+      try { void failed.close().catch(() => {}) } catch {}
+    }
+  }
 }
 
 export function unlockAudio() {
   init()
   if (!ctx) return
-  if (ctx.state === 'suspended') ctx.resume()
+  if (ctx.state === 'suspended' || (ctx.state as string) === 'interrupted') void ctx.resume().catch(() => {})
   if (settings.music) startMusic()
 }
 

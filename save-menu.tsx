@@ -2,9 +2,9 @@
 
 import { useEffect, useRef, useState } from 'react'
 import useSWR, { useSWRConfig } from 'swr'
-import { CloudUpload, FolderOpen, Link2, Loader2, LogOut, RotateCcw, Trash2, Users, Sparkles, X } from 'lucide-react'
+import { CloudUpload, FolderOpen, Loader2, RotateCcw, Trash2, Users, Sparkles, X } from 'lucide-react'
 import { deleteSave, listSaves, loadGame, saveGame } from '@/app/actions/saves'
-import { authClient, ensureGuest, signIn, signOut, signUp, useSession } from '@/lib/auth-client'
+import { ensureGuest, useSession } from '@/lib/auth-client'
 import { AUTOSAVE_INTERVAL_MS, AUTOSAVE_SLOT, SLOT_COUNT, type SaveSummary } from '@/lib/game/save-slots'
 import { exportSave, importSave, say, setPaused, useGame } from '@/lib/game/store'
 import { sfx } from '@/lib/game/audio'
@@ -17,17 +17,11 @@ function useSaves(userId: string | undefined) {
 }
 
 export function SaveMenu({ open, onClose }: { open: boolean; onClose: () => void }) {
-  const { data: session, isPending } = useSession()
+  const { data: session } = useSession()
   const dialogRef = useRef<HTMLDivElement>(null)
-  const [linking, setLinking] = useState(false)
-
-  useEffect(() => {
-    if (open && !isPending && !session?.user) ensureGuest()
-  }, [open, isPending, session?.user])
 
   useEffect(() => {
     if (!open) return
-    setLinking(false)
     setPaused(true)
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose()
@@ -59,7 +53,7 @@ export function SaveMenu({ open, onClose }: { open: boolean; onClose: () => void
       >
         <div className="flex items-start justify-between gap-4">
           <div>
-            <p className="font-display text-[10px] uppercase tracking-[0.3em] text-[#f5c451]/80">Cloud saves</p>
+            <p className="font-display text-[10px] uppercase tracking-[0.3em] text-[#f5c451]/80">Device saves</p>
             <h2 id="save-menu-title" className="font-display mt-1 text-2xl font-semibold">
               Chronicles
             </h2>
@@ -75,140 +69,21 @@ export function SaveMenu({ open, onClose }: { open: boolean; onClose: () => void
         </div>
 
         <div className="mt-5">
-          {isPending || !session?.user ? (
-            <div className="flex items-center justify-center py-10 text-[#f4ecd8]/60">
-              <Loader2 className="size-5 animate-spin" aria-hidden="true" />
-              <span className="sr-only">Loading</span>
-            </div>
-          ) : linking ? (
-            <AuthPanel onBack={() => setLinking(false)} />
-          ) : (
-            <SlotList
-              userId={session.user.id}
-              email={session.user.email}
-              guest={!!session.user.isAnonymous}
-              onLink={() => setLinking(true)}
-              onClose={onClose}
-            />
-          )}
+          <SlotList
+            userId={session.user.id}
+            onClose={onClose}
+          />
         </div>
       </div>
     </div>
   )
 }
 
-function AuthPanel({ onBack }: { onBack: () => void }) {
-  const [mode, setMode] = useState<'sign-in' | 'sign-up'>('sign-up')
-  const [error, setError] = useState<string | null>(null)
-  const [loading, setLoading] = useState(false)
-
-  async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault()
-    const form = new FormData(e.currentTarget)
-    const email = String(form.get('email') ?? '').trim()
-    const password = String(form.get('password') ?? '')
-    const name = String(form.get('name') ?? '').trim() || email.split('@')[0]
-    setError(null)
-    setLoading(true)
-    const res =
-      mode === 'sign-up'
-        ? await signUp.email({ email, password, name })
-        : await signIn.email({ email, password })
-    setLoading(false)
-    if (res.error) {
-      setError(
-        mode === 'sign-up'
-          ? 'Could not create that account. Try a different email or a longer password.'
-          : 'Those credentials did not match. Please try again.',
-      )
-      return
-    }
-    sfx('select')
-    onBack()
-  }
-
-  const input =
-    'w-full rounded-xl border border-white/10 bg-white/5 px-3.5 py-2.5 text-sm text-[#f4ecd8] placeholder:text-[#f4ecd8]/35 outline-none transition focus:border-[#f5c451]/60 focus:bg-white/10'
-
-  return (
-    <div>
-      <button
-        type="button"
-        onClick={onBack}
-        className="mb-3 text-xs text-[#f4ecd8]/60 transition hover:text-[#f4ecd8]"
-      >
-        ← Back to saves
-      </button>
-      <p className="text-sm leading-relaxed text-[#f4ecd8]/70">
-        {mode === 'sign-up'
-          ? 'Optional: link an email so your guest worlds follow you to any device. Your saves move over automatically.'
-          : 'Sign in to an existing account. Guest saves fill any empty slots there.'}
-      </p>
-      <form onSubmit={onSubmit} className="mt-4 flex flex-col gap-3">
-        {mode === 'sign-up' && (
-          <label className="flex flex-col gap-1.5 text-xs text-[#f4ecd8]/70">
-            Divine name
-            <input name="name" type="text" autoComplete="nickname" placeholder="Helios" maxLength={40} className={input} />
-          </label>
-        )}
-        <label className="flex flex-col gap-1.5 text-xs text-[#f4ecd8]/70">
-          Email
-          <input name="email" type="email" required autoComplete="email" placeholder="you@example.com" className={input} />
-        </label>
-        <label className="flex flex-col gap-1.5 text-xs text-[#f4ecd8]/70">
-          Password
-          <input
-            name="password"
-            type="password"
-            required
-            minLength={8}
-            autoComplete={mode === 'sign-up' ? 'new-password' : 'current-password'}
-            placeholder="At least 8 characters"
-            className={input}
-          />
-        </label>
-        {error && (
-          <p role="alert" className="text-xs text-[#ff9a7a]">
-            {error}
-          </p>
-        )}
-        <button
-          type="submit"
-          disabled={loading}
-          className="font-display mt-1 flex items-center justify-center gap-2 rounded-full bg-[#f5c451] px-6 py-3 font-semibold text-[#1a1406] transition hover:bg-[#ffd36e] disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f5c451]"
-        >
-          {loading && <Loader2 className="size-4 animate-spin" aria-hidden="true" />}
-          {mode === 'sign-up' ? 'Create account' : 'Sign in'}
-        </button>
-      </form>
-      <p className="mt-4 text-center text-xs text-[#f4ecd8]/60">
-        {mode === 'sign-up' ? 'Already have an account?' : 'New here?'}{' '}
-        <button
-          type="button"
-          onClick={() => {
-            setMode(mode === 'sign-up' ? 'sign-in' : 'sign-up')
-            setError(null)
-          }}
-          className="font-medium text-[#f5c451] underline-offset-4 hover:underline"
-        >
-          {mode === 'sign-up' ? 'Sign in' : 'Create one'}
-        </button>
-      </p>
-    </div>
-  )
-}
-
 function SlotList({
   userId,
-  email,
-  guest,
-  onLink,
   onClose,
 }: {
   userId: string
-  email: string
-  guest: boolean
-  onLink: () => void
   onClose: () => void
 }) {
   const { data: saves, isLoading, mutate } = useSaves(userId)
@@ -261,35 +136,9 @@ function SlotList({
   return (
     <div>
       <div className="flex items-center justify-between gap-3 rounded-2xl bg-white/5 px-3.5 py-2.5">
-        {guest ? (
-          <>
-            <p className="min-w-0 text-xs text-[#f4ecd8]/70">
-              Saving as <span className="text-[#f4ecd8]">guest</span> on this device
-            </p>
-            <button
-              type="button"
-              onClick={onLink}
-              className="flex shrink-0 items-center gap-1.5 text-xs font-medium text-[#f5c451] transition hover:text-[#ffd36e]"
-            >
-              <Link2 className="size-3.5" aria-hidden="true" />
-              Link account
-            </button>
-          </>
-        ) : (
-          <>
-            <p className="min-w-0 truncate text-xs text-[#f4ecd8]/70">
-              Signed in as <span className="text-[#f4ecd8]">{email}</span>
-            </p>
-            <button
-              type="button"
-              onClick={() => signOut()}
-              className="flex shrink-0 items-center gap-1.5 text-xs text-[#f4ecd8]/60 transition hover:text-[#f4ecd8]"
-            >
-              <LogOut className="size-3.5" aria-hidden="true" />
-              Sign out
-            </button>
-          </>
-        )}
+        <p className="min-w-0 text-xs text-[#f4ecd8]/70">
+          Worlds are saved on this device and are available offline.
+        </p>
       </div>
 
       <ul className="mt-4 flex flex-col gap-2.5">
@@ -325,91 +174,7 @@ function SlotList({
         More Level 29 Games
         <span aria-hidden="true">↗</span>
       </a>
-      {!guest && <DeleteAccount />}
     </div>
-  )
-}
-
-function DeleteAccount() {
-  const [open, setOpen] = useState(false)
-  const [loading, setLoading] = useState(false)
-  const [error, setError] = useState<string | null>(null)
-  const { mutate } = useSWRConfig()
-
-  if (!open) {
-    return (
-      <button
-        type="button"
-        onClick={() => setOpen(true)}
-        className="mt-3 text-[11px] text-[#ff9a7a]/70 underline-offset-4 transition hover:text-[#ff9a7a] hover:underline"
-      >
-        Delete account
-      </button>
-    )
-  }
-
-  async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault()
-    const password = String(new FormData(e.currentTarget).get('password') ?? '')
-    setError(null)
-    setLoading(true)
-    const res = await authClient.deleteUser({ password })
-    setLoading(false)
-    if (res.error) {
-      setError('That password did not match. Your account was not deleted.')
-      sfx('error')
-      return
-    }
-    await mutate((key) => Array.isArray(key) && key[0] === 'saves', undefined, { revalidate: false })
-    say('Your account and cloud saves were deleted.', 'info')
-    await ensureGuest()
-  }
-
-  return (
-    <form
-      onSubmit={onSubmit}
-      className="mt-4 flex flex-col gap-3 rounded-2xl border border-[#ff9a7a]/30 bg-[#ff9a7a]/5 p-3.5"
-    >
-      <p className="text-xs leading-relaxed text-[#f4ecd8]/80">
-        This permanently deletes your account and every cloud save. It cannot be undone. Supporter Pack purchases stay
-        with your Apple or Google account and can be restored.
-      </p>
-      <label className="flex flex-col gap-1.5 text-xs text-[#f4ecd8]/70">
-        Confirm with your password
-        <input
-          name="password"
-          type="password"
-          required
-          autoComplete="current-password"
-          className="w-full rounded-xl border border-white/10 bg-white/5 px-3.5 py-2.5 text-sm text-[#f4ecd8] outline-none transition focus:border-[#ff9a7a]/60 focus:bg-white/10"
-        />
-      </label>
-      {error && (
-        <p role="alert" className="text-xs text-[#ff9a7a]">
-          {error}
-        </p>
-      )}
-      <div className="flex gap-2">
-        <button
-          type="button"
-          onClick={() => {
-            setOpen(false)
-            setError(null)
-          }}
-          className="flex-1 rounded-full border border-white/10 px-4 py-2.5 text-xs text-[#f4ecd8]/80 transition hover:bg-white/10"
-        >
-          Cancel
-        </button>
-        <button
-          type="submit"
-          disabled={loading}
-          className="flex flex-1 items-center justify-center gap-2 rounded-full bg-[#ff9a7a] px-4 py-2.5 text-xs font-semibold text-[#2a0d06] transition hover:bg-[#ffb39a] disabled:opacity-60"
-        >
-          {loading && <Loader2 className="size-3.5 animate-spin" aria-hidden="true" />}
-          Delete forever
-        </button>
-      </div>
-    </form>
   )
 }
 

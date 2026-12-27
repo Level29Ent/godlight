@@ -30,7 +30,8 @@ const platform = (): 'ios' | 'android' | 'web' => {
 
 const readNumber = (key: string) => {
   if (typeof window === 'undefined') return 0
-  return Number(window.localStorage.getItem(key)) || 0
+  try { return Number(window.localStorage.getItem(key)) || 0 }
+  catch { return 0 }
 }
 
 let snapshot: MonetizationState = {
@@ -86,10 +87,12 @@ export function initMonetization() {
   if (initialized || typeof window === 'undefined') return
   initialized = true
   const native = Capacitor.isNativePlatform()
+  let supporter = false
+  try { supporter = native && window.localStorage.getItem(SUPPORTER_CACHE_KEY) === '1' } catch {}
   update({
     native,
     lastRewardAt: readNumber(LAST_REWARD_KEY),
-    supporter: native && window.localStorage.getItem(SUPPORTER_CACHE_KEY) === '1',
+    supporter,
   })
   // Paid app, no ads: gifts are included and no ad SDK is initialized.
   update({ adsReady: false, supporter: true })

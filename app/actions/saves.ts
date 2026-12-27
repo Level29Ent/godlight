@@ -17,21 +17,26 @@ export async function listSaves(): Promise<SaveSummary[]> {
   if (typeof window === 'undefined') return [];
   const saves: SaveSummary[] = [];
 
-  for (let slot = AUTOSAVE_SLOT; slot <= SLOT_COUNT; slot++) {
-    const raw = window.localStorage.getItem(`${STORAGE_PREFIX}${slot}`);
-    if (!raw) continue;
-    try {
-      const parsed = JSON.parse(raw) as StoredSave;
-      saves.push({
-        slot: parsed.slot,
-        name: parsed.name,
-        faith: parsed.faith,
-        followers: parsed.followers,
-        updatedAt: parsed.updatedAt,
-      });
-    } catch {
-      // Skip corrupted slot data
+  try {
+    for (let slot = AUTOSAVE_SLOT; slot <= SLOT_COUNT; slot++) {
+      const raw = window.localStorage.getItem(`${STORAGE_PREFIX}${slot}`);
+      if (!raw) continue;
+      try {
+        const parsed = JSON.parse(raw) as StoredSave;
+        if (!parsed || typeof parsed !== 'object') continue;
+        saves.push({
+          slot: parsed.slot,
+          name: parsed.name,
+          faith: parsed.faith,
+          followers: parsed.followers,
+          updatedAt: parsed.updatedAt,
+        });
+      } catch {
+        // Skip corrupted slot data
+      }
     }
+  } catch {
+    // Device storage can be unavailable; allow the game to keep running.
   }
   return saves.sort((a, b) => a.slot - b.slot);
 }

@@ -50,7 +50,7 @@ export default function RootLayout({
             id="sw-register"
             dangerouslySetInnerHTML={{
               __html:
-                "if (typeof navigator.serviceWorker !== 'undefined') { navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(() => {}) }",
+                "try { if (!window.Capacitor?.isNativePlatform?.() && window.location.protocol !== 'capacitor:' && typeof navigator.serviceWorker !== 'undefined') { navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(() => {}) } } catch (e) {}",
             }}
           />
         )}
