@@ -139,7 +139,7 @@ function TitleScreen({ onOpenSaves }: { onOpenSaves: () => void }) {
             Support
           </a>
           <a
-            href="/privacy"
+            href="/about">About</a><a href="/privacy"
             className="text-[11px] text-[#f4ecd8]/45 underline underline-offset-4 hover:text-[#f4ecd8]/80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f5c451]"
           >
             Privacy Policy

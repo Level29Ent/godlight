@@ -6,7 +6,7 @@ export const metadata: Metadata = {
   description: 'How Godlight collects, uses, and protects your information on the web and in the iOS and Android apps.',
 }
 
-const LAST_UPDATED = 'December 27, 2026'
+const LAST_UPDATED = 'December 31, 2026'
 
 type Section = { title: string; body: React.ReactNode }
 
@@ -42,7 +42,7 @@ const sections: Section[] = [
     title: 'Advertising',
     body: (
       <p>
-        Godlight does not show ads. The iOS and Android apps are a $2.99 paid download and do not include advertising SDKs,
+        The web version of Godlight at godlight.app may show ads served by Google (Google AdSense). Google uses cookies, including the DoubleClick cookie, to serve ads based on your prior visits to this site or other websites. You can opt out of personalised advertising by visiting Google Ads Settings at <a className="text-sky-300 underline" href="https://www.google.com/settings/ads">https://www.google.com/settings/ads</a>, or opt out of a third-party vendor use of cookies for personalised advertising by visiting <a className="text-sky-300 underline" href="https://www.aboutads.info/choices">https://www.aboutads.info/choices</a>. The iOS and Android apps are a $2.99 paid download and do not include advertising SDKs,
         advertising identifiers, or tracking across other apps or websites.
       </p>
     ),
